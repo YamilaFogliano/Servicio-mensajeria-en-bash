@@ -1,0 +1,40 @@
+Objetivo: 
+ 
+Permitir que un usuario envíe un mensaje a otro, generando un archivo con el 
+formato: de_<remitente>_para_<destinatario>_DDMMYYYY_HHMMSS.txt dentro de 
+la carpeta compartida /home/unahur/tic_ejemplos/mensajes. 
+ 
+Funcionamiento del algoritmo: 
+● Define la ruta base y crea la carpeta si no existe 
+ 
+ RUTA="/home/unahur/tic_ejemplos/mensajes" 
+             mkdir -p "$RUTA" 
+  Esto asegura que exista el directorio de almacenamiento de mensajes. 
+ 
+● Identifica el remitente 
+ REMITENTE=$(whoami) 
+ 
+ El comando whoami devuelve el nombre del usuario actual. 
+ 
+● Solicita destinatario y mensaje por teclado 
+ 
+ read -p "Ingrese destinatario: " DESTINATARIO 
+              read -p "Ingrese mensaje: " MENSAJE 
+● Genera la fecha y nombre del archivo 
+ 
+ FECHA=$(date +"%d%m%Y_%H%M%S") 
+             ARCHIVO="$RUTA/de_${REMITENTE}_para_${DESTINATARIO}_${FECHA}.txt" 
+● Guarda el mensaje y confirma el envío 
+ 
+ echo "$MENSAJE" > "$ARCHIVO" 
+              echo "Mensaje enviado a $DESTINATARIO." 
+Cada vez que un usuario ejecuta el script, se crea un archivo de texto con el 
+mensaje, el remitente, destinatario y una marca temporal única. 
+
+Observaciones: 
+Al realizar la ejecución del script enviar_mensaje.sh observamos que debiamos estar 
+ubicados en el directorio donde se encontraba guardado el script para poder 
+ejecutarlo o colocar su ruta completa. Para facilitar el uso del mismo, se penso en 
+agregar su ruta al archivo /.bashrc.  
+De esta manera se puede utilizar el script desde cualquier lugar del directorio de 
+manera sencilla.

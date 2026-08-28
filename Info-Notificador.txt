@@ -1,0 +1,50 @@
+Objetivo: 
+Desarrollar un script que funcione como un demonio en segundo plano, encargado  de supervisar periódicamente la carpeta de mensajes del sistema. 
+Su función principal es detectar nuevos mensajes dirigidos al usuario actual,  registrar la actividad en un archivo de log personal y mostrar alertas automáticas  en  pantalla cuando se recibe un mensaje. 
+ 
+Funcionamiento del algoritmo: 
+Variables iniciales: 
+● RUTA: ruta base del sistema. 
+● USUARIO: usuario actual. 
+● LOG: archivo donde se registran las notificaciones. 
+● PIDFILE: almacena el identificador del proceso del demonio. 
+● INTERVALO: intervalo (en segundos) entre cada verificación. 
+El script se inicializa mediante el parametro START: 
+
+Función start() — inicia el demonio 
+● Verifica si el proceso ya está en ejecución (archivo .pid existente). 
+● Crea las carpetas necesarias (mensajes y leidos_usuario). 
+Lanza un bucle infinito que revisa periódicamente si hay nuevos mensajes con el patrón: 
+
+de_*_para_<usuario>_*.txt 
+
+Si encuentra un mensaje: 
+■ Obtiene la fecha y remitente. 
+■ Muestra una notificación en consola. 
+■ Registra la información en el log. 
+■ Mueve el archivo a la carpeta de mensajes leídos. 
+Finalmente, guarda el PID del proceso en el archivo /tmp/notificador_usuario.pid 
+para poder detenerlo luego. 
+
+Función stop() — detiene el demonio 
+Lee el número de proceso desde el archivo .pid. 
+  
+Si existe, lo detiene con kill $PID y elimina el archivo PID. Si no existe, informa que el 
+proceso no está en ejecución. 
+
+Función status() — verifica el estado 
+Comprueba si el archivo .pid existe, si el proceso sigue activo, muestra el PID actual. 
+Si no, informa que el notificador no está corriendo. 
+
+Estructura principal con case "$1" 
+case "$1" in 
+start) start ;; 
+stop) stop ;; 
+status) status ;; 
+*) echo "USO: $0 {start|stop|status}" ;; 
+esac 
+
+●  Permite ejecutar el script con los comandos: 
+./notificador.sh start → inicia el demonio 
+./notificador.sh stop → lo detiene 
+./notificador.sh status → muestra el estado actual

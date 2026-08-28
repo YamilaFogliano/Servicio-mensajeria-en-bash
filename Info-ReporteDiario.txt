@@ -1,0 +1,47 @@
+El script reporte_diario.sh es el componente de auditoría del sistema de mensajería, diseñado para ser ejecutado automáticamente por cron al final del día. 
+Su función principal es analizar los nombres de los archivos de mensaje del día para generar un resumen estadístico de la actividad por usuario (mensajes enviados y  recibidos). 
+
+Configuración de Cron  
+Configuración de Cron para que se ejecute diariamente a las 23:59 pm. Mediante la línea de comandos, ingresamos crontab -e. Editamos y configuramos según lo requerido. 
+
+Configuración inicial y sus variables. 
+Esta sección define las rutas y las marcas de tiempo para que el script sepa dónde trabajar y cómo nombrar los archivos. 
+
+● DIR_MENSAJES="...": Define la variable que almacena la ruta absoluta del  directorio compartido donde residen todos los archivos de mensajes (/home/unahur/tic_ejemplos/mensajes). 
+● FECHA_ARCHIVO=$(date +%d%m%Y): Captura la fecha actual en formato DDMMYYYY (sin barras ni separadores). Se utiliza para filtrar solo los archivos de mensajes que se crearon en el día de hoy. 
+● FECHA_REPORTE=$(date +%d/%m/%Y): Captura la fecha en formato legible (DD/MM/YYYY) para el encabezado del reporte. 
+● REPORT_FILE="...": Construye la ruta completa del archivo de reporte de salida. 
+● TEMP_FILE=$(mktemp): Crea un archivo temporal seguro y con nombre único. Este archivo funcionará como un buffer o almacén intermedio para los pares de usuarios (remitente destinatario) antes de ser procesados por la lógica de conteo. 
+
+Extracción de datos en el bucle de For. 
+El bucle es responsable de leer los archivos de mensaje, extraer los usuarios y volcar esos pares de datos al archivo temporal. 
+● for file in "${DIR_MENSAJES}/de_"*"_para_"*"_${FECHA_ARCHIVO}_"*.txt; do: 
+Inicia un bucle que recorre todos los archivos en el directorio que coincidan con el patrón: deben empezar con de_, contener _para_, y tener la fecha de hoy incrustada en el nombre. 
+● [ ! -e "$file" ] && continue: Esta es una verificación de seguridad. Si el patrón no encuentra ningún archivo para el día, esta línea evita que el bucle intente procesar una cadena vacía, y simplemente salta a la siguiente iteración. 
+● filename=$(basename "$file"): El comando basename elimina la ruta del directorio, dejando solo el nombre del archivo (ejemplo: de_juan_para_carla_...txt). 
+● SENDER=$(echo "$filename" | cut -d '_' -f 2): El nombre del archivo se pasa a cut. cut usa el guion bajo (-d '_') como delimitador y extrae el segundo campo (-f 2), que es el nombre del remitente. 
+● RECIPIENT=$(echo "$filename" | cut -d '_' -f 4): Similar al anterior, extrae el cuarto campo (-f 4), que corresponde al destinatario.  
+● echo "$SENDER $RECIPIENT" >> "$TEMP_FILE": Escribe el par de usuarios separados por un espacio en el archivo temporal, listo para el procesamiento final. 
+
+Agregación de los datos y generación de reportes 
+Esta fase utiliza el script de awk para calcular las estadísticas y ensamblar el reporte final. 
+A. Lógica AWK (AWK_SCRIPT) 
+● Bloque Principal {...}: Se ejecuta una vez por cada par remitente destinatario leído del archivo temporal: 
+○ sent_count[$1]++: Usa el remitente ($1) como clave de un array asociativo e incrementa el contador de mensajes enviados para ese usuario. 
+○ received_count[$2]++: Usa el destinatario ($2) como clave y aumenta el contador de mensajes recibidos. 
+○ users[$1]=1; users[$2]=1: Mantiene un tercer array simple (users) para almacenar una lista de todos los usuarios únicos que participaron (enviaron o recibieron). 
+● Bloque Final END {...}: Se ejecuta una sola vez al terminar de procesar todos los mensajes: 
+○ for (user in users): Itera sobre la lista de usuarios únicos recopilada. 
+○ Operador Ternario (sent = (user in sent_count) ? sent_count[user] : 0): 
+Esta lógica es clave para la precisión. Verifica si el usuario existe como clave en el array de enviados. Si existe, usa el valor del contador; si no (por ejemplo, si solo recibió mensajes), asigna un valor de cero (0). Esto se repite para los recibidos. 
+○ printf "%s: %d enviados, %d recibidos\n", user, sent, received: Imprime 
+el resultado formateado, listando al usuario, el total de enviados y el total de recibidos. 
+
+B. Ensamblaje y limpieza 
+● echo "Reporte del ${FECHA_REPORTE}" > "$REPORT_FILE": Escribe la primera línea del reporte en el archivo final. El operador > sobrescribe el archivo si ya existe. 
+● cat "$TEMP_FILE" | awk "$AWK_SCRIPT" | sort >> "$REPORT_FILE": Esta es la canalización final: 
+○ cat "$TEMP_FILE": Envía los pares de usuarios almacenados. 
+○ | awk "$AWK_SCRIPT": Procesa la información y genera las líneas de estadísticas. 
+○ | sort: Ordena las estadísticas alfabéticamente por nombre de usuario. 
+○ >> "$REPORT_FILE": Añade el resultado ordenado al archivo de reporte, justo debajo del encabezado. 
+● rm -f "$TEMP_FILE": Elimina el archivo temporal creado al inicio, finalizando el script de manera limpia y sin dejar residuos en el sistema.
