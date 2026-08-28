@@ -1,6 +1,6 @@
 Objetivo: 
-Desarrollar un script que funcione como un demonio en segundo plano, encargado  de supervisar periódicamente la carpeta de mensajes del sistema. 
-Su función principal es detectar nuevos mensajes dirigidos al usuario actual,  registrar la actividad en un archivo de log personal y mostrar alertas automáticas  en  pantalla cuando se recibe un mensaje. 
+Desarrollar un script que funcione como un demonio en segundo plano, encargado de supervisar periódicamente la carpeta de mensajes del sistema. 
+Su función principal es detectar nuevos mensajes dirigidos al usuario actual, registrar la actividad en un archivo de log personal y mostrar alertas automáticas  en  pantalla cuando se recibe un mensaje. 
  
 Funcionamiento del algoritmo: 
 Variables iniciales: 

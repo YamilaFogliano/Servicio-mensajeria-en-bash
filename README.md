@@ -1,3 +1,5 @@
+Servicio de mensajería en Bash
+
 Este proyecto aborda la necesidad de  establecer un sistema de mensajería temporal interno entre usuarios del sistema Alysa, desarrollado exclusivamente con scripts de Bash.  
 Toda la funcionalidad se centrará en la carpeta /home/unahur/tic_ejemplos/mensajes. La solución se articula en tres scripts interconectados.  
 
